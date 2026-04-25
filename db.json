@@ -1,0 +1,98 @@
+{
+  "tasks": [
+    {
+      "id": 1,
+      "areaName": "工业园区A区",
+      "flightRoute": [
+        {"lat": 39.9042, "lng": 116.4074},
+        {"lat": 39.9050, "lng": 116.4085},
+        {"lat": 39.9038, "lng": 116.4090},
+        {"lat": 39.9042, "lng": 116.4074}
+      ],
+      "estimatedDuration": 45,
+      "status": "pending",
+      "droneId": null,
+      "createdAt": "2026-04-24T08:00:00Z",
+      "completedAt": null
+    },
+    {
+      "id": 2,
+      "areaName": "商业中心B区",
+      "flightRoute": [
+        {"lat": 39.9142, "lng": 116.4174},
+        {"lat": 39.9150, "lng": 116.4185},
+        {"lat": 39.9138, "lng": 116.4190}
+      ],
+      "estimatedDuration": 30,
+      "status": "completed",
+      "droneId": 1,
+      "createdAt": "2026-04-23T10:00:00Z",
+      "completedAt": "2026-04-23T10:30:00Z"
+    },
+    {
+      "id": 3,
+      "areaName": "住宅区C区",
+      "flightRoute": [
+        {"lat": 39.8942, "lng": 116.3974},
+        {"lat": 39.8950, "lng": 116.3985},
+        {"lat": 39.8938, "lng": 116.3990},
+        {"lat": 39.8945, "lng": 116.3978}
+      ],
+      "estimatedDuration": 60,
+      "status": "pending",
+      "droneId": null,
+      "createdAt": "2026-04-24T09:30:00Z",
+      "completedAt": null
+    }
+  ],
+  "drones": [
+    {
+      "id": 1,
+      "name": "无人机-001",
+      "battery": 85,
+      "online": true,
+      "currentPosition": {"lat": 39.9042, "lng": 116.4074}
+    },
+    {
+      "id": 2,
+      "name": "无人机-002",
+      "battery": 45,
+      "online": true,
+      "currentPosition": {"lat": 39.9142, "lng": 116.4174}
+    },
+    {
+      "id": 3,
+      "name": "无人机-003",
+      "battery": 15,
+      "online": true,
+      "currentPosition": {"lat": 39.8942, "lng": 116.3974}
+    },
+    {
+      "id": 4,
+      "name": "无人机-004",
+      "battery": 90,
+      "online": false,
+      "currentPosition": {"lat": 39.9242, "lng": 116.4274}
+    }
+  ],
+  "missions": [
+    {
+      "id": 1,
+      "taskId": 2,
+      "photoCount": 28,
+      "createdAt": "2026-04-23T10:00:00Z",
+      "updatedAt": "2026-04-23T10:30:00Z"
+    }
+  ],
+  "batteryLogs": [
+    {
+      "id": 1,
+      "droneId": 1,
+      "taskId": 2,
+      "beforeBattery": 95,
+      "afterBattery": 45,
+      "consumption": 50,
+      "createdAt": "2026-04-23T10:30:00Z"
+    }
+  ]
+}
