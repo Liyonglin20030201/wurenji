@@ -193,71 +193,98 @@ export default {
       return 'high'
     }
 
-    const initMap = () => {
+    const loadLeafletScript = () => {
+      return new Promise((resolve, reject) => {
+        if (typeof L !== 'undefined') {
+          resolve(L)
+          return
+        }
+
+        const checkInterval = setInterval(() => {
+          if (typeof L !== 'undefined') {
+            clearInterval(checkInterval)
+            resolve(L)
+          }
+        }, 100)
+
+        setTimeout(() => {
+          clearInterval(checkInterval)
+          reject(new Error('Leaflet加载超时'))
+        }, 10000)
+      })
+    }
+
+    const initMap = async () => {
       if (!mapContainer.value || !task.value) return
 
-      map.value = L.map(mapContainer.value).setView([
-        currentPosition.value.lat,
-        currentPosition.value.lng
-      ], 15)
+      try {
+        await loadLeafletScript()
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-      }).addTo(map.value)
+        map.value = L.map(mapContainer.value).setView([
+          currentPosition.value.lat,
+          currentPosition.value.lng
+        ], 15)
 
-      const customIcon = L.divIcon({
-        className: 'custom-marker',
-        html: `<div style="
-          width: 32px;
-          height: 32px;
-          background: #3498db;
-          border-radius: 50%;
-          border: 3px solid white;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 16px;
-        ">🚁</div>`,
-        iconSize: [32, 32],
-        iconAnchor: [16, 16]
-      })
-
-      marker.value = L.marker(
-        [currentPosition.value.lat, currentPosition.value.lng],
-        { icon: customIcon }
-      ).addTo(map.value)
-
-      if (task.value.flightRoute && task.value.flightRoute.length > 0) {
-        const routeCoords = task.value.flightRoute.map(p => [p.lat, p.lng])
-        routePolyline.value = L.polyline(routeCoords, {
-          color: '#e74c3c',
-          weight: 3,
-          opacity: 0.7,
-          dashArray: '10, 10'
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors'
         }).addTo(map.value)
 
-        task.value.flightRoute.forEach((point, index) => {
-          const pointIcon = L.divIcon({
-            className: 'waypoint-marker',
-            html: `<div style="
-              width: 24px;
-              height: 24px;
-              background: #f39c12;
-              border-radius: 50%;
-              border: 2px solid white;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              font-size: 11px;
-              font-weight: bold;
-              color: white;
-            ">${index + 1}</div>`,
-            iconSize: [24, 24],
-            iconAnchor: [12, 12]
-          })
-          L.marker([point.lat, point.lng], { icon: pointIcon }).addTo(map.value)
+        const customIcon = L.divIcon({
+          className: 'custom-marker',
+          html: `<div style="
+            width: 32px;
+            height: 32px;
+            background: #3498db;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+          ">🚁</div>`,
+          iconSize: [32, 32],
+          iconAnchor: [16, 16]
         })
+
+        marker.value = L.marker(
+          [currentPosition.value.lat, currentPosition.value.lng],
+          { icon: customIcon }
+        ).addTo(map.value)
+
+        if (task.value.flightRoute && task.value.flightRoute.length > 0) {
+          const routeCoords = task.value.flightRoute.map(p => [p.lat, p.lng])
+          routePolyline.value = L.polyline(routeCoords, {
+            color: '#e74c3c',
+            weight: 3,
+            opacity: 0.7,
+            dashArray: '10, 10'
+          }).addTo(map.value)
+
+          task.value.flightRoute.forEach((point, index) => {
+            const pointIcon = L.divIcon({
+              className: 'waypoint-marker',
+              html: `<div style="
+                width: 24px;
+                height: 24px;
+                background: #f39c12;
+                border-radius: 50%;
+                border: 2px solid white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 11px;
+                font-weight: bold;
+                color: white;
+              ">${index + 1}</div>`,
+              iconSize: [24, 24],
+              iconAnchor: [12, 12]
+            })
+            L.marker([point.lat, point.lng], { icon: pointIcon }).addTo(map.value)
+          })
+        }
+      } catch (error) {
+        console.error('地图初始化失败:', error)
       }
     }
 
@@ -322,6 +349,22 @@ export default {
           lng: currentPosition.value.lng + generateRandomOffset()
         }
         updateMarkerPosition()
+
+        if (drone.value) {
+          try {
+            const updatedDrone = {
+              ...drone.value,
+              currentPosition: {
+                lat: currentPosition.value.lat,
+                lng: currentPosition.value.lng
+              }
+            }
+            await axios.put(`${API_BASE}/drones/${drone.value.id}`, updatedDrone)
+            drone.value = updatedDrone
+          } catch (error) {
+            console.error('同步无人机位置失败:', error)
+          }
+        }
 
         const photoIncrement = Math.floor(Math.random() * 3) + 1
         await updateMissionPhotos(photoIncrement)

@@ -115,7 +115,10 @@
 <script>
 import { ref, computed, onMounted, watch } from 'vue'
 import { useStore } from 'vuex'
+import axios from 'axios'
 import AssignTaskModal from '../components/AssignTaskModal.vue'
+
+const API_BASE = '/api'
 
 export default {
   name: 'TaskList',
@@ -212,9 +215,19 @@ export default {
       selectedTask.value = null
     }
 
-    const handleAssign = async ({ taskId, droneId }) => {
+    const handleAssign = async ({ taskId, droneId, batteryLog }) => {
       try {
         await store.dispatch('assignTaskToDrone', { taskId, droneId })
+        
+        if (batteryLog) {
+          try {
+            await axios.post(`${API_BASE}/batteryLogs`, batteryLog)
+            console.log('电量日志已记录:', batteryLog)
+          } catch (logError) {
+            console.error('记录电量日志失败:', logError)
+          }
+        }
+        
         closeAssignModal()
       } catch (error) {
         console.error('派发任务失败:', error)

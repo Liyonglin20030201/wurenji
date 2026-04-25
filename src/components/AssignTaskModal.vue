@@ -149,9 +149,25 @@ export default {
 
     const handleConfirm = () => {
       if (!selectedDroneId.value) return
+      
+      const selectedDrone = props.availableDrones.find(d => d.id === selectedDroneId.value)
+      if (!selectedDrone) return
+      
+      const beforeBattery = selectedDrone.battery
+      const consumption = estimatedPowerConsumption.value
+      const afterBattery = Math.max(0, beforeBattery - consumption)
+      
       emit('assign', {
         taskId: props.task.id,
-        droneId: selectedDroneId.value
+        droneId: selectedDroneId.value,
+        batteryLog: {
+          droneId: selectedDroneId.value,
+          taskId: props.task.id,
+          beforeBattery: beforeBattery,
+          afterBattery: afterBattery,
+          consumption: consumption,
+          createdAt: new Date().toISOString()
+        }
       })
     }
 
